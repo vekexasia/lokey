@@ -757,6 +757,63 @@ JNIEXPORT jstring JNICALL Java_org_lokey_app_Native_complete(JNIEnv *env,jobject
     pthread_mutex_unlock(&text_mutex);
     return result;
 }
+// Greedy continuation at a word boundary, up to max_words words.
+// Stops at punctuation or any non-word token so the result stays insertable as text.
+static void phrase(const char *context,const char *language,int max_words,char output[COMPLETION_BYTES]) {
+    output[0]=0;
+    if(max_words<1) return;
+    if(max_words>4) max_words=4;
+    char *prompt=prompt_for(context,language);
+    if(!prompt || !rank_context(prompt)) { free(prompt);return; }
+    free(prompt);
+    size_t state_size=llama_state_get_size(text_ctx);
+    uint8_t *state=malloc(state_size);
+    if(!state || llama_state_get_data(text_ctx,state,state_size)!=state_size) { free(state);return; }
+    bool has_text=*context!=0;
+    size_t used=0;int words=0;
+    for(int step=0;step<24 && !atomic_load(&cancelled);step++) {
+        const float *logits=step?llama_get_logits_ith(text_ctx,-1):rank_logits;
+        if(!logits) break;
+        llama_token best=-1;float high=-INFINITY;
+        for(int i=0;i<vocab_size;i++) {
+            const char *part=token_pieces[i];
+            if(!part || !*part) continue;
+            // Once there is text, the next word starts with a leading space.
+            if(!step && has_text && *part!=' ') continue;
+            if(logits[i]>high) { high=logits[i];best=i; }
+        }
+        if(best<0) break;
+        const char *part=token_pieces[best];
+        size_t spaces=strspn(part," "),size=strlen(part);
+        char word[128];bool done=false;
+        bool parsed=word_part(part,word,&done);
+        size_t length=parsed?strlen(word):0;
+        if(!parsed || !length || strchr("?!.,:;'",word[0]) || word[length-1]=='\'') break;
+        bool separate=spaces>0 && used>0;
+        if(separate && words>=max_words) break;
+        if(used+1+length>=COMPLETION_BYTES) break;
+        if(separate) { output[used++]=' ';words++; }
+        else if(!used) words=1;
+        memcpy(output+used,word,length);used+=length;output[used]=0;
+        // A trailing punctuation or attached character ends the phrase after the word.
+        if(spaces+length!=size) break;
+        llama_token token=best;
+        if(llama_decode(text_ctx,llama_batch_get_one(&token,1))) break;
+    }
+    restore_text(state,state_size);free(state);
+}
+JNIEXPORT jstring JNICALL Java_org_lokey_app_Native_phrase(JNIEnv *env,jobject self,jstring context,jstring language,jint max_words) {
+    (void)self;
+    pthread_mutex_lock(&text_mutex);
+    atomic_store(&cancelled,false);
+    char *text=utf(env,context),*lang=utf(env,language),output[COMPLETION_BYTES]="";
+    if(text_ctx && text && lang) phrase(text,lang,max_words,output);
+    jstring result=java_string(env,output);
+    free(text);free(lang);
+    model_touch(MODEL_TEXT);
+    pthread_mutex_unlock(&text_mutex);
+    return result;
+}
 JNIEXPORT jfloatArray JNICALL Java_org_lokey_app_Native_score(JNIEnv *env,jobject self,jstring context,jstring language,jobjectArray words) {
     (void)self;
     pthread_mutex_lock(&text_mutex);

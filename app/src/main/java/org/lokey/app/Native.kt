@@ -19,6 +19,7 @@ object Native {
     external fun predict(text: String): String
     external fun rank(context: String, language: String, words: Array<String>): FloatArray
     external fun complete(context:String,language:String,prefix:String,edits:Int=0):String
+    external fun phrase(context:String,language:String,maxWords:Int=3):String
     external fun score(context:String,language:String,words:Array<String>):FloatArray
     external fun letters(): FloatArray
     external fun loadSpeech(path: String,projector:String="",accelerator:Int=0): Boolean

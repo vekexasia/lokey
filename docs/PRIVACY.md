@@ -25,6 +25,10 @@ that context to offer suggestions, apply optional autocorrection, and insert
 text where you are writing. Translation processes the source text you choose
 and inserts the result into the active app.
 
+Screen context is an optional accessibility feature, off by default. When
+enabled, Lokey reads visible text from other apps to improve suggestions.
+Editable and password fields are skipped, and the text stays in memory.
+
 Prediction and translation run on your device. Lokey does not upload your
 messages, editor context, translation source or translation output to the
 developer, a model provider or an inference service. Prediction candidates,

@@ -46,10 +46,19 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
     private var failed = ""
     private val stats by lazy { TypingStats.shared(context) }
     private var checkedBefore:String?=null
+    private var checkedScreen=-1
     private var checkedCorrection:Result?=null
-    private data class WordCache(val boundary:String,val language:String,val prefix:String,val words:Map<String,List<String>>,val model:String,val session:Int,val scores:Map<String,Double>,val letters:Map<String,FloatArray>)
+    private data class WordCache(val boundary:String,val language:String,val prefix:String,val words:Map<String,List<String>>,val model:String,val session:Int,val screen:Int,val scores:Map<String,Double>,val letters:Map<String,FloatArray>)
     @Volatile private var wordCaches=emptyList<WordCache>()
     private fun wordContext(text:String)=text.trimEnd().takeLast(192)
+    private fun screenGeneration()=if(prefs.screenContext) ScreenContextService.generation else 0
+    // Prepends text visible in other apps; bounded so the prompt stays within the model context.
+    private fun modelContext(text:String):String {
+        if(!prefs.screenContext) return text
+        val screen=ScreenContextService.text.takeLast(200).trim()
+        if(screen.isEmpty()) return text
+        return "$screen\n${text.takeLast(160)}"
+    }
     private fun key(word:String)=Languages.fold(word).replace("'","")
     private fun cached(boundary:String,prefix:String,language:String?=null):Pair<WordCache,List<String>>? {
         if(loadedGeneration!=Native.modelGeneration(ModelMemory.TEXT)) return null
@@ -57,7 +66,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
         val model=Models.selectedText(context,prefs)
         val file=Models.file(context,model)
         val identity="${model.id}:${file.lastModified()}:${file.length()}"
-        return wordCaches.filter { it.session==session.get() && it.boundary==wordContext(boundary) && (language==null || it.language==language) && it.model==identity && typed.startsWith(it.prefix) }
+        return wordCaches.filter { it.session==session.get() && it.boundary==wordContext(boundary) && (language==null || it.language==language) && it.model==identity && it.screen==screenGeneration() && typed.startsWith(it.prefix) }
             .map { cache -> cache to cache.words[typed].orEmpty() }.maxByOrNull { it.second.size }
     }
     private fun remember(boundary:String,prefix:String,language:String,words:List<String>,epoch:Int,scores:Map<String,Double> = emptyMap()) {
@@ -68,7 +77,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
             for(end in 0..folded.length) index.getOrPut(folded.take(end)) { ArrayList() }.add(word)
         }
         val letters=index.mapValues { (prefix,matches) -> AdaptiveKeys.probabilities(prefix,matches.mapNotNull { word -> scores[word]?.let { word to it } }) }
-        val cache=WordCache(wordContext(boundary),language,key(prefix),index,loaded,epoch,scores,letters)
+        val cache=WordCache(wordContext(boundary),language,key(prefix),index,loaded,epoch,screenGeneration(),scores,letters)
         wordCaches=(listOf(cache)+wordCaches.filter { it.boundary!=cache.boundary || it.language!=language || it.prefix!=cache.prefix }).take(4)
     }
     private var pending: Runnable? = null
@@ -145,18 +154,18 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
         local.correction(before,detected)?.let { return result(it) }
         if(prefix.length !in 3..24 || prefix.first().isUpperCase() || languages.all.any { Languages.lower(prefix) in it.words } ||
             local.hasAccentForm(prefix,detected) || !load()) return null
-        if(checkedBefore==before) return checkedCorrection
-        val stem=wordContext(before.dropLast(prefix.length))
+        if(checkedBefore==before && checkedScreen==screenGeneration()) return checkedCorrection
+        val stem=modelContext(wordContext(before.dropLast(prefix.length)))
         fun nearby(words:List<String>)=words.filter { Languages.valid(it) && !it.equals(prefix,true) && Languages.distance(Languages.fold(prefix),Languages.fold(it))<=1 }
             .distinctBy { Languages.lower(it) }.take(3)
         val known=nearby(generated+languages.corrections(detected,prefix).map { it.word })
         val choices=known.ifEmpty {
-            val ending=if(prefix.length>=5) Native.complete(stem.takeLast(240),detected.name,prefix.dropLast(1)).lines() else emptyList()
-            nearby(ending+Native.complete(stem.takeLast(240),detected.name,prefix,1).lines())
+            val ending=if(prefix.length>=5) Native.complete(stem,detected.name,prefix.dropLast(1)).lines() else emptyList()
+            nearby(ending+Native.complete(stem,detected.name,prefix,1).lines())
         }
         var answer:Result?=null
         if(choices.isNotEmpty()) {
-            val scores=Native.score(stem.takeLast(240),detected.name,(listOf(prefix)+choices).toTypedArray())
+            val scores=Native.score(stem,detected.name,(listOf(prefix)+choices).toTypedArray())
             if(scores.size==choices.size+1 && scores.all { it.isFinite() }) {
                 val ranked=choices.indices.sortedByDescending { scores[it+1] }
                 val best=ranked.first();val margin=if(ranked.size>1) scores[best+1]-scores[ranked[1]+1] else 10f
@@ -166,7 +175,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                     (detected.code!="pl" || !LocalPrediction.addsPolishInfinitiveEnding(prefix,choices[best]))) answer=result(choices[best])
             }
         }
-        checkedBefore=before;checkedCorrection=answer
+        checkedBefore=before;checkedScreen=screenGeneration();checkedCorrection=answer
         return answer
     }
     private fun complete(model:Models.Model,stem:String,language:String,prefix:String,edits:Int,track:Boolean):String {
@@ -323,17 +332,20 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                             val cached=cache?.second.orEmpty()
                             if(cached.isNotEmpty()) deliver(render(null,true,cached,cache?.first?.scores.orEmpty()))
                             if(cached.size>=3) return@inference
-                            val generated=complete(model,sentence.takeLast(240),detected.name,start,if(fixes.isNotEmpty() && contraction==null) 1 else 0,trackTiming).lines()
+                            val prompt=modelContext(sentence)
+                            val phrase=if(prefs.multiWord && (complete || prefix.isEmpty())) Native.phrase(prompt,detected.name,3) else ""
+                            val completed=complete(model,prompt,detected.name,start,if(fixes.isNotEmpty() && contraction==null) 1 else 0,trackTiming).lines()
                                 .filter { word ->
                                     (Languages.valid(word) && (detected.code!="en" || word.length>1 || Languages.lower(word) in listOf("a","i"))) ||
                                         (prefix.isEmpty() || complete) && word in listOf("?",".","!")
-                                }.distinctBy { Languages.lower(it) }.take(24).ifEmpty { cached }
+                                }.distinctBy { Languages.lower(it) }.take(24)
+                            val generated=((if(Languages.valid(phrase)) listOf(phrase) else emptyList())+completed).distinctBy { Languages.lower(it) }.take(24).ifEmpty { cached }
                             if(ticket!=version.get()) {
                                 if(epoch==session.get() && generated.isNotEmpty()) remember(sentence,start,detected.code,generated,epoch)
                                 return@inference
                             }
                             val choices=(pool+fixes).map { Languages.casing(it.word,"",detected.code) }+generated.map { Languages.casing(it,"",detected.code) }
-                            val unique=choices.distinct();val raw=Native.rank(sentence.takeLast(240),detected.name,unique.toTypedArray())
+                            val unique=choices.distinct();val raw=Native.rank(prompt,detected.name,unique.toTypedArray())
                             val scores=if(raw.size==unique.size) unique.zip(raw.toList()).toMap().let { values -> FloatArray(choices.size) { values.getValue(choices[it]) } } else raw
                             if(scores.size==choices.size && scores.all { it.isFinite() }) {
                                 val fallback=pool.mapIndexed { i,choice -> choice.word to (choice.prior+scores[i]) }.sortedByDescending { it.second }
@@ -375,7 +387,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                 val model = Models.selectedText(context,prefs)
                 if (Models.ready(context, model)) {
                     if (loadModel(model) && ticket == version.get()) {
-                        val scores = Native.rank(wordContext(before), detected.name, matches.map { it.word }.toTypedArray())
+                        val scores = Native.rank(modelContext(wordContext(before)), detected.name, matches.map { it.word }.toTypedArray())
                         if (scores.size == matches.size) ranked = matches.mapIndexed { i, match -> match.copy(score = match.score + scores[i] * 0.16) }.sortedByDescending { it.score }
                     }
                 }
@@ -388,7 +400,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
         session.incrementAndGet();version.incrementAndGet();correctionVersion.incrementAndGet();latest=null;language=primaryLanguage();wordCaches=emptyList()
         pending?.let { main.removeCallbacks(it) }
         // Editor cleanup must not keep otherwise idle weights resident.
-        if(!cleared.getAndSet(true) && !worker.isShutdown) worker.execute(false) { wordCaches=emptyList();checkedBefore=null;checkedCorrection=null;Native.resetText() }
+        if(!cleared.getAndSet(true) && !worker.isShutdown) worker.execute(false) { wordCaches=emptyList();checkedBefore=null;checkedScreen=-1;checkedCorrection=null;Native.resetText() }
     }
     fun close() { clear();dictionary.shutdown();worker.shutdown() }
 }
