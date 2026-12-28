@@ -63,6 +63,14 @@ class KeyboardTest : Instrumentation() {
             if (mode == "all" || mode == "cursor") report.put("cursor", cursorTest())
             if (mode == "all" || mode == "gestures") report.put("gestures", gestures())
             if (mode == "all" || mode == "models") report.put("models", benchmark())
+            if(mode=="nativelibrary") {
+                val a53="Features\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid"
+                val a78="$a53 atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp"
+                check(Native.dotprod("processor\t: 0\n$a78\nprocessor\t: 1\n$a78\n"))
+                check(!Native.dotprod(a53) && !Native.dotprod("$a78\n$a53") && !Native.dotprod(a78.replace(" asimdhp","")))
+                check(!Native.dotprod("") && !Native.dotprod("flags\t\t: fpu sse4_2"))
+                report.put("nativelibrary",true)
+            }
             if(mode=="recordings") report.put("recordings",recordingsTest())
             if (mode == "all" || mode == "feedback") report.put("feedback", feedbackTest())
             if(mode=="feedbackready") report.put("feedbackready",feedbackTest())

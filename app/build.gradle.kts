@@ -97,6 +97,8 @@ android {
         packaging.jniLibs { useLegacyPackaging=true;keepDebugSymbols.add("**/libggml-htp-*.so") }
     }
 }
+// Hexagon builds keep a single library: the DSP kernels are packaged for it.
+dependencies { if(hexagonSdk==null) implementation(project(":native-dotprod")) }
 if(hexagonSdk!=null) for(variant in listOf("Debug","Release")) {
     tasks.matching { it.name=="merge${variant}JniLibFolders" }.configureEach { dependsOn("externalNativeBuild$variant") }
 }

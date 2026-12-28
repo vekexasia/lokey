@@ -46,6 +46,12 @@ Runtime revisions are pinned in [runtimes.json](../runtimes.json).
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 ```
 
+The APK carries the arm64 library twice: `liblokey.so` for every phone and
+`liblokey-dotprod.so`, built by the `native-dotprod` module with
+`-march=armv8.2-a+dotprod+fp16`. `Native.kt` loads the second only when
+`/proc/cpuinfo` lists all the instructions it may use, and logs the choice.
+Hexagon builds keep only the first.
+
 For another runtime location, add `-PlokeyRuntimeRoot=/path/to/parent`. For a separately installed NDK, add `-PlokeyNdkPath=/path/to/ndk`.
 
 For a Hexagon-enabled APK, install Qualcomm Hexagon SDK 6.7.0.0 (tools 21.0.04) and add `-PlokeyHexagonSdk=/path/to/6.7.0.0`. The build compiles and packages DSP kernels for v73, v75, v79, v81, and v85. An optional `-PlokeyHexagonLibs=/path/to/prebuilt/kernels` reuses kernels built from the same pinned llama.cpp revision. CPU-only builds do not need the SDK. The OnePlus test APK packages v81.

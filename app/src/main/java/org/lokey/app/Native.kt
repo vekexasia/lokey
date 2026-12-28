@@ -1,7 +1,20 @@
 package org.lokey.app
 
 object Native {
-    init { System.loadLibrary("lokey") }
+    // What -march=armv8.2-a+dotprod+fp16 lets the compiler use. One missing instruction would crash the app.
+    private val fast=listOf("asimddp","asimdhp","fphp","atomics","asimdrdm","crc32")
+    init {
+        val library=if(dotprod(try { java.io.File("/proc/cpuinfo").readText() } catch(_:java.io.IOException) { "" })) "lokey-dotprod" else "lokey"
+        val loaded=try { System.loadLibrary(library);library } catch(error:UnsatisfiedLinkError) {
+            if(library=="lokey") throw error
+            System.loadLibrary("lokey");"lokey"
+        }
+        android.util.Log.i("Lokey","Native library: $loaded")
+    }
+    internal fun dotprod(cpuinfo:String):Boolean {
+        val cores=cpuinfo.lines().filter { it.startsWith("Features") }.map { it.substringAfter(':').trim().split(' ') }
+        return cores.isNotEmpty() && cores.all { it.containsAll(fast) }
+    }
     external fun npuAvailable():Boolean
     external fun beginModelUse(kind:Int)
     external fun endModelUse(kind:Int)
