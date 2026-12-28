@@ -53,11 +53,13 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
     private fun wordContext(text:String)=text.trimEnd().takeLast(192)
     private fun screenGeneration()=if(prefs.screenContext) ScreenContextService.generation else 0
     // Prepends text visible in other apps; bounded so the prompt stays within the model context.
-    private fun modelContext(text:String):String {
+    // Emoji and some scripts need more tokens than characters: without room, predict from the text alone.
+    private fun modelContext(text:String,language:String):String {
         if(!prefs.screenContext) return text
         val screen=ScreenContextService.text.takeLast(200).trim()
         if(screen.isEmpty()) return text
-        return "$screen\n${text.takeLast(160)}"
+        val prompt="$screen\n${text.takeLast(160)}"
+        return if(Native.rank(prompt,language,arrayOf("a")).isEmpty()) text else prompt
     }
     private fun key(word:String)=Languages.fold(word).replace("'","")
     private fun cached(boundary:String,prefix:String,language:String?=null):Pair<WordCache,List<String>>? {
@@ -155,7 +157,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
         if(prefix.length !in 3..24 || prefix.first().isUpperCase() || languages.all.any { Languages.lower(prefix) in it.words } ||
             local.hasAccentForm(prefix,detected) || !load()) return null
         if(checkedBefore==before && checkedScreen==screenGeneration()) return checkedCorrection
-        val stem=modelContext(wordContext(before.dropLast(prefix.length)))
+        val stem=modelContext(wordContext(before.dropLast(prefix.length)),detected.name)
         fun nearby(words:List<String>)=words.filter { Languages.valid(it) && !it.equals(prefix,true) && Languages.distance(Languages.fold(prefix),Languages.fold(it))<=1 }
             .distinctBy { Languages.lower(it) }.take(3)
         val known=nearby(generated+languages.corrections(detected,prefix).map { it.word })
@@ -332,7 +334,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                             val cached=cache?.second.orEmpty()
                             if(cached.isNotEmpty()) deliver(render(null,true,cached,cache?.first?.scores.orEmpty()))
                             if(cached.size>=3) return@inference
-                            val prompt=modelContext(sentence)
+                            val prompt=modelContext(sentence,detected.name)
                             val phrase=if(prefs.multiWord && (complete || prefix.isEmpty())) Native.phrase(prompt,detected.name,3) else ""
                             val completed=complete(model,prompt,detected.name,start,if(fixes.isNotEmpty() && contraction==null) 1 else 0,trackTiming).lines()
                                 .filter { word ->
@@ -387,7 +389,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                 val model = Models.selectedText(context,prefs)
                 if (Models.ready(context, model)) {
                     if (loadModel(model) && ticket == version.get()) {
-                        val scores = Native.rank(modelContext(wordContext(before)), detected.name, matches.map { it.word }.toTypedArray())
+                        val scores = Native.rank(modelContext(wordContext(before),detected.name), detected.name, matches.map { it.word }.toTypedArray())
                         if (scores.size == matches.size) ranked = matches.mapIndexed { i, match -> match.copy(score = match.score + scores[i] * 0.16) }.sortedByDescending { it.score }
                     }
                 }
