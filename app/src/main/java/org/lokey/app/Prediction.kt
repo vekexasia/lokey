@@ -71,7 +71,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
         return wordCaches.filter { it.session==session.get() && it.boundary==wordContext(boundary) && (language==null || it.language==language) && it.model==identity && it.screen==screenGeneration() && typed.startsWith(it.prefix) }
             .map { cache -> cache to cache.words[typed].orEmpty() }.maxByOrNull { it.second.size }
     }
-    private fun remember(boundary:String,prefix:String,language:String,words:List<String>,epoch:Int,scores:Map<String,Double> = emptyMap()) {
+    private fun remember(boundary:String,prefix:String,language:String,words:List<String>,epoch:Int,scores:Map<String,Double> = emptyMap(),screen:Int=screenGeneration()) {
         // Build all prefix states on the worker so a tap never scans or scores words.
         val index=HashMap<String,MutableList<String>>()
         for(word in words) {
@@ -79,7 +79,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
             for(end in 0..folded.length) index.getOrPut(folded.take(end)) { ArrayList() }.add(word)
         }
         val letters=index.mapValues { (prefix,matches) -> AdaptiveKeys.probabilities(prefix,matches.mapNotNull { word -> scores[word]?.let { word to it } }) }
-        val cache=WordCache(wordContext(boundary),language,key(prefix),index,loaded,epoch,screenGeneration(),scores,letters)
+        val cache=WordCache(wordContext(boundary),language,key(prefix),index,loaded,epoch,screen,scores,letters)
         wordCaches=(listOf(cache)+wordCaches.filter { it.boundary!=cache.boundary || it.language!=language || it.prefix!=cache.prefix }).take(4)
     }
     private var pending: Runnable? = null
@@ -157,6 +157,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
         if(prefix.length !in 3..24 || prefix.first().isUpperCase() || languages.all.any { Languages.lower(prefix) in it.words } ||
             local.hasAccentForm(prefix,detected) || !load()) return null
         if(checkedBefore==before && checkedScreen==screenGeneration()) return checkedCorrection
+        val screen=screenGeneration()
         val stem=modelContext(wordContext(before.dropLast(prefix.length)),detected.name)
         fun nearby(words:List<String>)=words.filter { Languages.valid(it) && !it.equals(prefix,true) && Languages.distance(Languages.fold(prefix),Languages.fold(it))<=1 }
             .distinctBy { Languages.lower(it) }.take(3)
@@ -177,7 +178,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                     (detected.code!="pl" || !LocalPrediction.addsPolishInfinitiveEnding(prefix,choices[best]))) answer=result(choices[best])
             }
         }
-        checkedBefore=before;checkedScreen=screenGeneration();checkedCorrection=answer
+        checkedBefore=before;checkedScreen=screen;checkedCorrection=answer
         return answer
     }
     private fun complete(model:Models.Model,stem:String,language:String,prefix:String,edits:Int,track:Boolean):String {
@@ -334,6 +335,8 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                             val cached=cache?.second.orEmpty()
                             if(cached.isNotEmpty()) deliver(render(null,true,cached,cache?.first?.scores.orEmpty()))
                             if(cached.size>=3) return@inference
+                            // Text captured during inference must not claim this result.
+                            val screen=screenGeneration()
                             val prompt=modelContext(sentence,detected.name)
                             val phrase=if(prefs.multiWord && (complete || prefix.isEmpty())) Native.phrase(prompt,detected.name,3) else ""
                             val completed=complete(model,prompt,detected.name,start,if(fixes.isNotEmpty() && contraction==null) 1 else 0,trackTiming).lines()
@@ -343,7 +346,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                                 }.distinctBy { Languages.lower(it) }.take(24)
                             val generated=((if(Languages.valid(phrase)) listOf(phrase) else emptyList())+completed).distinctBy { Languages.lower(it) }.take(24).ifEmpty { cached }
                             if(ticket!=version.get()) {
-                                if(epoch==session.get() && generated.isNotEmpty()) remember(sentence,start,detected.code,generated,epoch)
+                                if(epoch==session.get() && generated.isNotEmpty()) remember(sentence,start,detected.code,generated,epoch,screen=screen)
                                 return@inference
                             }
                             val choices=(pool+fixes).map { Languages.casing(it.word,"",detected.code) }+generated.map { Languages.casing(it,"",detected.code) }
@@ -356,7 +359,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                                 val retainedScores=pool.mapIndexed { i,choice -> choice.word to scores[i].toDouble() }.toMap()+
                                     generated.mapIndexed { i,word -> word to scores[pool.size+fixes.size+i].toDouble() }.toMap()
                                 if(epoch!=session.get()) return@inference
-                                remember(sentence,start,detected.code,retained,epoch,retainedScores)
+                                remember(sentence,start,detected.code,retained,epoch,retainedScores,screen)
                                 if(ticket!=version.get()) return@inference
                                 val value=render(scores,true,generated)
                                 deliver(value)
