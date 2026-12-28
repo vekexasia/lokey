@@ -117,6 +117,7 @@ class LokeyService : InputMethodService(), KeyboardView.Listener {
         if(key in listOf("learning","learning_revision","one_tap_speech","adaptive","autocorrect","model")) {
             resetLearning();clearPrediction();refresh();keyboard?.invalidate()
         }
+        if(key=="screen_context" || key=="multi_word") { watchScreen();clearPrediction();refresh() }
         if(key=="layout" && keyboard!=null) {
             resetLearning()
             clearDead(true)
@@ -139,6 +140,7 @@ class LokeyService : InputMethodService(), KeyboardView.Listener {
     private var composePage=0
     private var composeWaiting=false
     private val composeQueued=ArrayList<String?>()
+    private fun watchScreen()=ScreenContextService.watch(inputVisible && prefs.screenContext && !privateField && !rawEditor() && !numberField()) { requestedPrediction=null;refresh() }
     private fun speedTestEditor()=currentInputEditorInfo?.let { it.packageName==packageName && it.privateImeOptions=="org.lokey.app.speedtest" }==true
     private fun statsAllowed()=stats.enabled && !privateField && toolMode.isEmpty() && !speedTestEditor()
     private fun inputLayout()=prefs.currentLayout
@@ -462,7 +464,7 @@ class LokeyService : InputMethodService(), KeyboardView.Listener {
     override fun onEvaluateFullscreenMode() = false
     override fun onStartInput(info: EditorInfo, restarting: Boolean) {
         super.onStartInput(info, restarting)
-        inputVisible=false;floatingSpeech.hide();keyboard?.floatingSpeech=false
+        inputVisible=false;watchScreen();floatingSpeech.hide();keyboard?.floatingSpeech=false
         keyboard?.removeCallbacks(inputRefresh);lastInputRefresh=0;inputRefreshUrgent=false
         editorConnection?.invalidate();editorConnection=null
         endTool(false)
@@ -484,7 +486,7 @@ class LokeyService : InputMethodService(), KeyboardView.Listener {
     }
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        inputVisible=true
+        inputVisible=true;watchScreen()
         keyboard?.spacePredictionsAllowed=AdaptiveKeys.allowed(info.inputType,info.imeOptions)
         val action = when (enterAction(info)) {
             EditorInfo.IME_ACTION_SEARCH -> "⌕"
@@ -1006,10 +1008,10 @@ class LokeyService : InputMethodService(), KeyboardView.Listener {
         return super.onKeyUp(keyCode,event)
     }
     override fun onWindowHidden() {
-        inputVisible=false
+        inputVisible=false;watchScreen()
         if(toolMode=="apps") endTool(false)
         keyboard?.removeCallbacks(inputRefresh);editorConnection?.invalidate();resetLearning();cancelVoice();floatingSpeech.hide();stats.flush();super.onWindowHidden()
     }
-    override fun onFinishInputView(finishingInput: Boolean) { inputVisible=false;session++; clearGlide(); cancelVoice(); clearPrediction(); correction.reset(); keyboard?.cancelTouches();endTool(false); super.onFinishInputView(finishingInput) }
-    override fun onDestroy() { floatingSpeech.hide();getSharedPreferences("lokey",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(layoutListener);getSystemService(ClipboardManager::class.java).removePrimaryClipChangedListener(clipboardListener);translation.close();voice.close(); prediction.close(); feedback.close(); super.onDestroy() }
+    override fun onFinishInputView(finishingInput: Boolean) { inputVisible=false;watchScreen();session++; clearGlide(); cancelVoice(); clearPrediction(); correction.reset(); keyboard?.cancelTouches();endTool(false); super.onFinishInputView(finishingInput) }
+    override fun onDestroy() { ScreenContextService.watch(false);floatingSpeech.hide();getSharedPreferences("lokey",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(layoutListener);getSystemService(ClipboardManager::class.java).removePrimaryClipChangedListener(clipboardListener);translation.close();voice.close(); prediction.close(); feedback.close(); super.onDestroy() }
 }

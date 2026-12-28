@@ -26,8 +26,17 @@ text where you are writing. Translation processes the source text you choose
 and inserts the result into the active app.
 
 Screen context is an optional accessibility feature, off by default. When
-enabled, Lokey reads visible text from other apps to improve suggestions.
-Editable and password fields are skipped, and the text stays in memory.
+enabled, Lokey reads the text visible in the app you are typing in to improve
+suggestions, only while its keyboard is open in a text field that is not
+private. That text can include messages, names, balances or one-time codes
+shown by the app, and also apps that block screenshots: Android does not tell
+accessibility services which windows are protected. Editable and password
+fields, notifications and other windows are skipped. Lokey keeps up to 600
+characters in memory, never saves or uploads them, and drops them when the
+keyboard closes. Words from the screen can appear as suggestions, and are
+inserted only if you accept them. An accepted word can be learned if Learn
+from typing is on. Turning Screen context off also turns off Lokey's
+accessibility service.
 
 Prediction and translation run on your device. Lokey does not upload your
 messages, editor context, translation source or translation output to the

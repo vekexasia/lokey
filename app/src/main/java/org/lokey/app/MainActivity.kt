@@ -565,7 +565,8 @@ class MainActivity : Activity() {
             addView(text(tr("Offer a short phrase that continues the text. Requires a downloaded text model."),13f,muted))
             addView(setting(tr("Screen context"),prefs.screenContext,FeelIcon.Kind.Suggestion) { enabled ->
                 prefs.screenContext=enabled
-                if(enabled && !ScreenContextService.enabled()) startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                if(!enabled) ScreenContextService.stop()
+                else if(!ScreenContextService.enabled()) startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             })
             addView(text(tr("Reads text visible on screen, except editable and password fields, to improve suggestions. It stays on this device."),13f,muted))
             addView(text(tr("Spacebar action"),15f,bold=true).apply {
