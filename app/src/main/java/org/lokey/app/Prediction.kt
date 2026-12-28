@@ -227,8 +227,11 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
         val deadline=SystemClock.uptimeMillis()+85
         var fallback:Result?=null
         var published=false
+        // Phrases and screen context come only from the model, which rarely meets the deadline: let it replace the fallback once.
+        var late=prefs.multiWord || prefs.screenContext
         fun publish(value:Result) {
             published=true
+            if(value.neural) late=false
             fallback=null
             callback(value)
         }
@@ -240,7 +243,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
             val value=if(languageData.isInitialized()) languages.spelling(personal,prefs.autocorrect,limit) else personal
             latest=value
             if(!stable) callback(value)
-            else if(!published && (value.words.isNotEmpty() || finished)) {
+            else if((!published || late && value.neural) && (value.words.isNotEmpty() || finished)) {
                 if(value.neural || finished || SystemClock.uptimeMillis()>=deadline) {
                     main.removeCallbacks(timeout)
                     publish(value)
