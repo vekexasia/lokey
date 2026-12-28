@@ -82,10 +82,16 @@ android {
             storeType="PKCS12"
         }
     }
-    buildTypes { release {
-        optimization { enable = true }
-        if(signingFile.isFile) signingConfig=signingConfigs.getByName("release")
-    } }
+    buildTypes {
+        debug {
+            // Emulators on x86_64 hosts cannot load the arm64 library. Releases stay arm64 only.
+            providers.gradleProperty("lokeyDebugAbi").orNull?.let { ndk { abiFilters += it } }
+        }
+        release {
+            optimization { enable = true }
+            if(signingFile.isFile) signingConfig=signingConfigs.getByName("release")
+        }
+    }
     if(hexagonSdk!=null) {
         sourceSets["main"].jniLibs.srcDir(hexagonOutput.get().asFile)
         packaging.jniLibs { useLegacyPackaging=true;keepDebugSymbols.add("**/libggml-htp-*.so") }
