@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"Għal rekord trid preċiżjoni ta’ 90%"</string>
     <string name="ui_combo">"Serje"</string>
     <string name="ui_next_goal">"Il-mira li jmiss · %1$s"</string>
+    <string name="ui_screen_context">"Kuntest tal-iskrin"</string>
+    <string name="ui_screen_context_description">"Jaqra t-test viżibbli fuq l-iskrin, ħlief l-oqsma tal-kitba u tal-password, biex itejjeb is-suġġerimenti. Jibqa’ fuq dan it-tagħmir."</string>
+    <string name="ui_screen_context_service">"Jaqra t-test viżibbli minn apps oħra biex jissuġġerixxi l-kelma li jmiss fuq it-tagħmir"</string>
+    <string name="ui_multi_word">"Suġġerimenti b’diversi kliem"</string>
+    <string name="ui_multi_word_description">"Joffri frażi qasira li tkompli t-test. Jeħtieġ mudell tat-test imniżżel."</string>
 </resources>

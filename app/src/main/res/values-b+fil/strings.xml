@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"Kailangan ng 90% na katumpakan para sa rekord"</string>
     <string name="ui_combo">"Sunod-sunod"</string>
     <string name="ui_next_goal">"Susunod na layunin · %1$s"</string>
+    <string name="ui_screen_context">"Konteksto ng screen"</string>
+    <string name="ui_screen_context_description">"Binabasa ang tekstong nakikita sa screen, maliban sa mga field ng pagsusulat at password, para mapahusay ang mga mungkahi. Nananatili ito sa device na ito."</string>
+    <string name="ui_screen_context_service">"Binabasa ang nakikitang teksto mula sa ibang app para sa mungkahing susunod na salita sa device"</string>
+    <string name="ui_multi_word">"Mga mungkahing maraming salita"</string>
+    <string name="ui_multi_word_description">"Nag-aalok ng maikling parirala na nagtutuloy sa teksto. Kailangan ng na-download na text model."</string>
 </resources>

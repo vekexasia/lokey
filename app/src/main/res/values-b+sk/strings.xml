@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"Na rekord potrebujete 90 % presnosť"</string>
     <string name="ui_combo">"Séria"</string>
     <string name="ui_next_goal">"Ďalší cieľ · %1$s"</string>
+    <string name="ui_screen_context">"Kontext obrazovky"</string>
+    <string name="ui_screen_context_description">"Číta text viditeľný na obrazovke okrem textových polí a hesiel, aby zlepšil návrhy. Zostáva v tomto zariadení."</string>
+    <string name="ui_screen_context_service">"Číta viditeľný text z iných aplikácií na návrhy ďalšieho slova priamo v zariadení"</string>
+    <string name="ui_multi_word">"Viacslovné návrhy"</string>
+    <string name="ui_multi_word_description">"Ponúkne krátku frázu, ktorá pokračuje v texte. Vyžaduje stiahnutý textový model."</string>
 </resources>

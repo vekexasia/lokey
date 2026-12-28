@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"حقق دقة 90% لتسجيل رقم قياسي"</string>
     <string name="ui_combo">"تتابع"</string>
     <string name="ui_next_goal">"الهدف التالي · %1$s"</string>
+    <string name="ui_screen_context">"سياق الشاشة"</string>
+    <string name="ui_screen_context_description">"يقرأ النص الظاهر على الشاشة لتحسين الاقتراحات، باستثناء حقول الكتابة وكلمات المرور. يبقى النص على هذا الجهاز."</string>
+    <string name="ui_screen_context_service">"يقرأ النص الظاهر في التطبيقات الأخرى لاقتراح الكلمة التالية على الجهاز"</string>
+    <string name="ui_multi_word">"اقتراحات متعددة الكلمات"</string>
+    <string name="ui_multi_word_description">"يقترح عبارة قصيرة تكمل النص. يتطلب نموذج نص تم تنزيله."</string>
 </resources>

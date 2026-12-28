@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"रिकॉर्ड के लिए 90% सटीकता ज़रूरी है"</string>
     <string name="ui_combo">"कॉम्बो"</string>
     <string name="ui_next_goal">"अगला लक्ष्य · %1$s"</string>
+    <string name="ui_screen_context">"स्क्रीन संदर्भ"</string>
+    <string name="ui_screen_context_description">"सुझाव बेहतर करने के लिए स्क्रीन पर दिख रहा टेक्स्ट पढ़ता है, लिखने और पासवर्ड वाले फ़ील्ड छोड़कर। यह इसी डिवाइस पर रहता है।"</string>
+    <string name="ui_screen_context_service">"डिवाइस पर अगले शब्द के सुझावों के लिए दूसरे ऐप का दिख रहा टेक्स्ट पढ़ता है"</string>
+    <string name="ui_multi_word">"कई शब्दों के सुझाव"</string>
+    <string name="ui_multi_word_description">"टेक्स्ट को आगे बढ़ाने वाला छोटा वाक्यांश सुझाता है। डाउनलोड किया हुआ टेक्स्ट मॉडल ज़रूरी है।"</string>
 </resources>

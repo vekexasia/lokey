@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"90 % de précision pour un record"</string>
     <string name="ui_combo">"Série"</string>
     <string name="ui_next_goal">"Prochain objectif · %1$s"</string>
+    <string name="ui_screen_context">"Contexte de l’écran"</string>
+    <string name="ui_screen_context_description">"Lit le texte visible à l’écran, sauf les champs de saisie et de mot de passe, pour améliorer les suggestions. Il reste sur cet appareil."</string>
+    <string name="ui_screen_context_service">"Lit le texte visible des autres applis pour suggérer le mot suivant sur l’appareil"</string>
+    <string name="ui_multi_word">"Suggestions de plusieurs mots"</string>
+    <string name="ui_multi_word_description">"Propose une courte phrase qui continue le texte. Nécessite un modèle de texte téléchargé."</string>
 </resources>

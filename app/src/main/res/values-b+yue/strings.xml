@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"準確度達 90% 就可以創紀錄"</string>
     <string name="ui_combo">"連擊"</string>
     <string name="ui_next_goal">"下個目標 · %1$s"</string>
+    <string name="ui_screen_context">"畫面內容"</string>
+    <string name="ui_screen_context_description">"讀取畫面上見到嘅文字嚟改善建議，輸入欄同密碼欄除外。文字只會留喺呢部裝置。"</string>
+    <string name="ui_screen_context_service">"讀取其他應用程式見到嘅文字，喺裝置上建議下一個詞"</string>
+    <string name="ui_multi_word">"多詞建議"</string>
+    <string name="ui_multi_word_description">"提供一句短語接住寫落去。需要已下載嘅文字模型。"</string>
 </resources>

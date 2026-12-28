@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"Logra un 90 % de precisión para el récord"</string>
     <string name="ui_combo">"Racha"</string>
     <string name="ui_next_goal">"Próxima meta · %1$s"</string>
+    <string name="ui_screen_context">"Contexto de pantalla"</string>
+    <string name="ui_screen_context_description">"Lee el texto visible en pantalla, salvo los campos de escritura y contraseña, para mejorar las sugerencias. Se queda en este dispositivo."</string>
+    <string name="ui_screen_context_service">"Lee el texto visible de otras apps para sugerir la siguiente palabra en el dispositivo"</string>
+    <string name="ui_multi_word">"Sugerencias de varias palabras"</string>
+    <string name="ui_multi_word_description">"Ofrece una frase corta que continúa el texto. Requiere un modelo de texto descargado."</string>
 </resources>

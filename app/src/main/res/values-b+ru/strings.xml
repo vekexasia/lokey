@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"Для рекорда нужна точность 90%"</string>
     <string name="ui_combo">"Серия"</string>
     <string name="ui_next_goal">"Следующая цель · %1$s"</string>
+    <string name="ui_screen_context">"Контекст экрана"</string>
+    <string name="ui_screen_context_description">"Читает видимый на экране текст, кроме полей ввода и паролей, чтобы улучшить подсказки. Он остаётся на этом устройстве."</string>
+    <string name="ui_screen_context_service">"Читает видимый текст других приложений для подсказки следующего слова на устройстве"</string>
+    <string name="ui_multi_word">"Подсказки из нескольких слов"</string>
+    <string name="ui_multi_word_description">"Предлагает короткую фразу, продолжающую текст. Нужна загруженная текстовая модель."</string>
 </resources>

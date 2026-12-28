@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"Đạt độ chính xác 90% để lập kỷ lục"</string>
     <string name="ui_combo">"Chuỗi"</string>
     <string name="ui_next_goal">"Mục tiêu tiếp theo · %1$s"</string>
+    <string name="ui_screen_context">"Ngữ cảnh màn hình"</string>
+    <string name="ui_screen_context_description">"Đọc văn bản hiển thị trên màn hình, trừ ô nhập và ô mật khẩu, để cải thiện gợi ý. Văn bản chỉ ở trên thiết bị này."</string>
+    <string name="ui_screen_context_service">"Đọc văn bản hiển thị từ ứng dụng khác để gợi ý từ tiếp theo trên thiết bị"</string>
+    <string name="ui_multi_word">"Gợi ý nhiều từ"</string>
+    <string name="ui_multi_word_description">"Đề xuất một cụm từ ngắn tiếp nối văn bản. Cần có mô hình văn bản đã tải xuống."</string>
 </resources>

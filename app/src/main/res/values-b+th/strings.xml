@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"พิมพ์ให้แม่นยำ 90% เพื่อสร้างสถิติ"</string>
     <string name="ui_combo">"คอมโบ"</string>
     <string name="ui_next_goal">"เป้าหมายถัดไป · %1$s"</string>
+    <string name="ui_screen_context">"บริบทหน้าจอ"</string>
+    <string name="ui_screen_context_description">"อ่านข้อความที่มองเห็นบนหน้าจอ ยกเว้นช่องพิมพ์และช่องรหัสผ่าน เพื่อปรับปรุงคำแนะนำ ข้อความจะอยู่ในอุปกรณ์นี้เท่านั้น"</string>
+    <string name="ui_screen_context_service">"อ่านข้อความที่มองเห็นจากแอปอื่นเพื่อแนะนำคำถัดไปในอุปกรณ์"</string>
+    <string name="ui_multi_word">"คำแนะนำหลายคำ"</string>
+    <string name="ui_multi_word_description">"เสนอวลีสั้น ๆ ที่ต่อจากข้อความ ต้องมีโมเดลข้อความที่ดาวน์โหลดแล้ว"</string>
 </resources>

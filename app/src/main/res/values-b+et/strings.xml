@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"Rekordiks on vaja 90% täpsust"</string>
     <string name="ui_combo">"Seeria"</string>
     <string name="ui_next_goal">"Järgmine eesmärk · %1$s"</string>
+    <string name="ui_screen_context">"Ekraani kontekst"</string>
+    <string name="ui_screen_context_description">"Loeb soovituste parandamiseks ekraanil nähtavat teksti, välja arvatud sisestus- ja parooliväljad. See jääb sellesse seadmesse."</string>
+    <string name="ui_screen_context_service">"Loeb teiste rakenduste nähtavat teksti, et soovitada seadmes järgmist sõna"</string>
+    <string name="ui_multi_word">"Mitmesõnalised soovitused"</string>
+    <string name="ui_multi_word_description">"Pakub lühikest fraasi, mis jätkab teksti. Vajab allalaaditud tekstimudelit."</string>
 </resources>

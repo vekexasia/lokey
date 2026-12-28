@@ -578,4 +578,9 @@
     <string name="ui_speed_goal" formatted="false">"90% точност за личен рекорд"</string>
     <string name="ui_combo">"Серия"</string>
     <string name="ui_next_goal">"Следваща цел · %1$s"</string>
+    <string name="ui_screen_context">"Контекст от екрана"</string>
+    <string name="ui_screen_context_description">"Чете видимия на екрана текст, без полетата за писане и пароли, за да подобри предложенията. Остава на това устройство."</string>
+    <string name="ui_screen_context_service">"Чете видимия текст от други приложения за предложения на следваща дума на устройството"</string>
+    <string name="ui_multi_word">"Предложения от няколко думи"</string>
+    <string name="ui_multi_word_description">"Предлага кратка фраза, която продължава текста. Изисква изтеглен текстов модел."</string>
 </resources>
