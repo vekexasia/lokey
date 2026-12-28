@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <time.h>
 #include <dlfcn.h>
 #include <unistd.h>
@@ -757,11 +758,21 @@ JNIEXPORT jstring JNICALL Java_org_lokey_app_Native_complete(JNIEnv *env,jobject
     pthread_mutex_unlock(&text_mutex);
     return result;
 }
-// Greedy continuation at a word boundary, up to max_words words.
+// The word at start can end a phrase. Elisions like "l'" cannot, and small models loop on repeated words.
+static bool phrase_word(const char *text,size_t start,size_t end) {
+    if(text[end-1]=='\'') return false;
+    for(size_t at=0;at<start;) {
+        size_t size=strcspn(text+at," ");
+        if(size==end-start && !strncasecmp(text+at,text+start,size)) return false;
+        at+=size+1;
+    }
+    return true;
+}
+// Greedy continuation at a word boundary: two to max_words whole words, or nothing.
 // Stops at punctuation or any non-word token so the result stays insertable as text.
 static void phrase(const char *context,const char *language,int max_words,char output[COMPLETION_BYTES]) {
     output[0]=0;
-    if(max_words<1) return;
+    if(max_words<2) return;
     if(max_words>4) max_words=4;
     char *prompt=prompt_for(context,language);
     if(!prompt || !rank_context(prompt)) { free(prompt);return; }
@@ -770,36 +781,43 @@ static void phrase(const char *context,const char *language,int max_words,char o
     uint8_t *state=malloc(state_size);
     if(!state || llama_state_get_data(text_ctx,state,state_size)!=state_size) { free(state);return; }
     bool has_text=*context!=0;
-    size_t used=0;int words=0;
+    size_t used=0,start=0,end=0;int words=0,pieces=0;
     for(int step=0;step<24 && !atomic_load(&cancelled);step++) {
         const float *logits=step?llama_get_logits_ith(text_ctx,-1):rank_logits;
         if(!logits) break;
         llama_token best=-1;float high=-INFINITY;
         for(int i=0;i<vocab_size;i++) {
             const char *part=token_pieces[i];
-            if(!part || !*part) continue;
-            // Once there is text, the next word starts with a leading space.
-            if(!step && has_text && *part!=' ') continue;
+            // The first word needs a leading space after text. Later, a control token ends the phrase.
+            if(!step && (!part || !*part || (has_text && *part!=' '))) continue;
             if(logits[i]>high) { high=logits[i];best=i; }
         }
         if(best<0) break;
-        const char *part=token_pieces[best];
-        size_t spaces=strspn(part," "),size=strlen(part);
+        const char *part=token_pieces[best]?token_pieces[best]:"";
+        size_t spaces=strspn(part," ");
+        if(part[spaces]=='\'' || !strncmp(part+spaces,"\xe2\x80\x99",3)) break;
         char word[128];bool done=false;
-        bool parsed=word_part(part,word,&done);
-        size_t length=parsed?strlen(word):0;
-        if(!parsed || !length || strchr("?!.,:;'",word[0]) || word[length-1]=='\'') break;
-        bool separate=spaces>0 && used>0;
-        if(separate && words>=max_words) break;
-        if(used+1+length>=COMPLETION_BYTES) break;
-        if(separate) { output[used++]=' ';words++; }
-        else if(!used) words=1;
+        bool letters=word_part(part,word,&done) && !strchr("?!.",*word);
+        if(used && (!letters || spaces)) {
+            if(!phrase_word(output,start,used)) break;
+            end=used;
+            if(++words==max_words) break;
+        }
+        if(!letters) break;
+        if(!used || spaces) {
+            if(used) output[used++]=' ';
+            start=used;pieces=0;
+        }
+        size_t length=strlen(word);
+        // Real words end within eight tokens, as in complete().
+        if(++pieces>8 || used+length>=COMPLETION_BYTES-1) break;
         memcpy(output+used,word,length);used+=length;output[used]=0;
-        // A trailing punctuation or attached character ends the phrase after the word.
-        if(spaces+length!=size) break;
+        // The token itself closes the word, for example with a comma.
+        if(done) { if(phrase_word(output,start,used)) { end=used;words++; } break; }
         llama_token token=best;
         if(llama_decode(text_ctx,llama_batch_get_one(&token,1))) break;
     }
+    output[words>1?end:0]=0;
     restore_text(state,state_size);free(state);
 }
 JNIEXPORT jstring JNICALL Java_org_lokey_app_Native_phrase(JNIEnv *env,jobject self,jstring context,jstring language,jint max_words) {

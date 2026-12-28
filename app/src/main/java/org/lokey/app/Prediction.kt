@@ -344,7 +344,7 @@ class Prediction(private val context: Context, private val prefs: Prefs,private 
                                     (Languages.valid(word) && (detected.code!="en" || word.length>1 || Languages.lower(word) in listOf("a","i"))) ||
                                         (prefix.isEmpty() || complete) && word in listOf("?",".","!")
                                 }.distinctBy { Languages.lower(it) }.take(24)
-                            val generated=((if(Languages.valid(phrase)) listOf(phrase) else emptyList())+completed).distinctBy { Languages.lower(it) }.take(24).ifEmpty { cached }
+                            val generated=((if(Languages.valid(phrase) && phrase.substringBefore(' ').equals(completed.firstOrNull(),true)) listOf(phrase) else emptyList())+completed).distinctBy { Languages.lower(it) }.take(24).ifEmpty { cached }
                             if(ticket!=version.get()) {
                                 if(epoch==session.get() && generated.isNotEmpty()) remember(sentence,start,detected.code,generated,epoch,screen=screen)
                                 return@inference
