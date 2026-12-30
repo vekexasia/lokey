@@ -90,7 +90,7 @@ class Prefs(context: Context) {
         get() = store.getString("switch", "cherry_red")!!
         set(value) { store.edit().putString("switch", value).apply() }
     var soundEnabled: Boolean
-        get() = store.getBoolean("sound_enabled", store.getInt("sound", 1) > 0)
+        get() = store.getBoolean("sound_enabled", store.getInt("sound", 0) > 0)
         set(value) { store.edit().putBoolean("sound_enabled", value).apply() }
     var returnVolume: Int
         get() = store.getInt("return_volume", 45)

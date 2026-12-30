@@ -319,7 +319,14 @@ class KeyboardTest : Instrumentation() {
         val fresh=object:android.content.ContextWrapper(targetContext) {
             override fun getSharedPreferences(name:String,mode:Int)=super.getSharedPreferences("switch-default-test",mode)
         }
-        try { check(Prefs(fresh).switchId=="cherry_red") }
+        try {
+            val prefs=Prefs(fresh)
+            check(prefs.switchId=="cherry_red" && !prefs.soundEnabled)
+            prefs.volume=60
+            check(!Prefs(fresh).soundEnabled)
+            prefs.soundEnabled=true
+            check(Prefs(fresh).soundEnabled)
+        }
         finally { targetContext.deleteSharedPreferences("switch-default-test") }
         val report=JSONArray()
         val hashes=HashSet<String>()

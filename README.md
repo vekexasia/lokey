@@ -43,7 +43,7 @@ learning are optional and start off. Learn from typing in Feel improves the
 bundled offline suggestions as well as installed models, with encrypted local
 word counts and confirmed corrections. Turning it off erases the profile.
 Keyboard height starts at 100%. Settings you have already chosen are preserved.
-Recorded switch sounds start on; you can turn them off in Feel.
+Recorded switch sounds start off; you can turn them on in Feel.
 
 Hold **?123** to open the Tools grid beside the key. Tap **Space** while
 holding it to search installed apps. Turn on **Feel → Tools → App shortcuts**
