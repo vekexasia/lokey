@@ -184,6 +184,10 @@ class Prefs(context: Context) {
     var screenContext: Boolean
         get() = store.getBoolean("screen_context", false)
         set(value) { store.edit().putBoolean("screen_context", value).apply() }
+    // Packages whose visible text may be read. Nothing is read until one is chosen.
+    var screenApps:Set<String>
+        get()=store.getStringSet("screen_apps",null).orEmpty().toSet()
+        set(value) { store.edit().putStringSet("screen_apps",value).apply() }
     var adaptive: Boolean
         get() = store.getBoolean("adaptive", false)
         set(value) { store.edit().putBoolean("adaptive", value).apply() }

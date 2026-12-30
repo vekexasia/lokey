@@ -118,7 +118,7 @@ class LokeyService : InputMethodService(), KeyboardView.Listener {
         if(key in listOf("learning","learning_revision","one_tap_speech","adaptive","autocorrect","model")) {
             resetLearning();clearPrediction();refresh();keyboard?.invalidate()
         }
-        if(key=="screen_context" || key=="multi_word") { watchScreen();clearPrediction();refresh() }
+        if(key=="screen_context" || key=="screen_apps" || key=="multi_word") { watchScreen();clearPrediction();refresh() }
         if(key=="layout" && keyboard!=null) {
             resetLearning()
             clearDead(true)
@@ -141,7 +141,12 @@ class LokeyService : InputMethodService(), KeyboardView.Listener {
     private var composePage=0
     private var composeWaiting=false
     private val composeQueued=ArrayList<String?>()
-    private fun watchScreen()=ScreenContextService.watch(inputVisible && prefs.screenContext && !privateField && !rawEditor() && !numberField()) { requestedPrediction=null;refresh() }
+    private fun watchScreen() {
+        val app=currentInputEditorInfo?.packageName?.takeIf {
+            inputVisible && prefs.screenContext && it in prefs.screenApps && !privateField && !rawEditor() && !numberField()
+        }
+        ScreenContextService.watch(app) { requestedPrediction=null;refresh() }
+    }
     private fun speedTestEditor()=currentInputEditorInfo?.let { it.packageName==packageName && it.privateImeOptions=="org.lokey.app.speedtest" }==true
     private fun statsAllowed()=stats.enabled && !privateField && toolMode.isEmpty() && !speedTestEditor()
     private fun inputLayout()=prefs.currentLayout
@@ -1015,5 +1020,5 @@ class LokeyService : InputMethodService(), KeyboardView.Listener {
         keyboard?.removeCallbacks(inputRefresh);editorConnection?.invalidate();resetLearning();cancelVoice();floatingSpeech.hide();stats.flush();super.onWindowHidden()
     }
     override fun onFinishInputView(finishingInput: Boolean) { inputVisible=false;watchScreen();session++; clearGlide(); cancelVoice(); clearPrediction(); correction.reset(); keyboard?.cancelTouches();endTool(false); super.onFinishInputView(finishingInput) }
-    override fun onDestroy() { ScreenContextService.watch(false);floatingSpeech.hide();getSharedPreferences("lokey",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(layoutListener);getSystemService(ClipboardManager::class.java).removePrimaryClipChangedListener(clipboardListener);translation.close();voice.close(); prediction.close(); feedback.close(); super.onDestroy() }
+    override fun onDestroy() { ScreenContextService.watch(null);floatingSpeech.hide();getSharedPreferences("lokey",MODE_PRIVATE).unregisterOnSharedPreferenceChangeListener(layoutListener);getSystemService(ClipboardManager::class.java).removePrimaryClipChangedListener(clipboardListener);translation.close();voice.close(); prediction.close(); feedback.close(); super.onDestroy() }
 }

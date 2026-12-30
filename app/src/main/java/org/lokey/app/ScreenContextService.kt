@@ -1,6 +1,7 @@
 package org.lokey.app
 
 import android.accessibilityservice.AccessibilityService
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
@@ -8,6 +9,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 
 // Collects visible text from the app being typed in so prediction can follow the conversation.
+// Only apps chosen by the user are read; the others are rejected before their content is requested.
 // Editable and password fields are skipped: the editor already supplies typed text.
 class ScreenContextService:AccessibilityService() {
     private val main=Handler(Looper.getMainLooper())
@@ -16,7 +18,7 @@ class ScreenContextService:AccessibilityService() {
     override fun onServiceConnected() { active=this;schedule() }
 
     override fun onAccessibilityEvent(event:AccessibilityEvent) {
-        if(event.packageName?.toString()!=packageName) schedule()
+        if(event.packageName?.toString()==watching) schedule()
     }
 
     override fun onInterrupt() {}
@@ -29,14 +31,17 @@ class ScreenContextService:AccessibilityService() {
 
     private fun schedule() {
         main.removeCallbacks(capture)
-        if(watching) main.postDelayed(capture,150)
+        if(watching!=null) main.postDelayed(capture,150)
     }
 
     // The focused application window excludes notifications, the lock screen and other apps on screen.
     private fun captureScreen() {
-        if(!watching) return
+        val app=watching ?: return
         val out=StringBuilder()
-        windows.firstOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }?.root?.let { collect(it,out) }
+        // Without a prefetch strategy Android returns the root alone, enough to check whose window it is.
+        windows.firstOrNull { it.type==AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused }
+            ?.let { if(Build.VERSION.SDK_INT>=33) it.getRoot(0) else it.root }
+            ?.takeIf { it.packageName?.toString()==app }?.let { collect(it,out) }
         update(out.toString().trim().takeLast(MAX_CHARS))
     }
 
@@ -49,7 +54,8 @@ class ScreenContextService:AccessibilityService() {
     companion object {
         private const val MAX_CHARS=600
         @Volatile private var active:ScreenContextService?=null
-        private var watching=false
+        // The app being typed in, when it may be read.
+        private var watching:String?=null
         @Volatile var text=""
             private set
         @Volatile var generation=0
@@ -58,15 +64,15 @@ class ScreenContextService:AccessibilityService() {
         private var ready:(()->Unit)?=null
         // The keyboard allows reading only while it is open in a field that is not private.
         // It predicts before the first capture, so it is told once when text becomes available.
-        fun watch(value:Boolean,available:(()->Unit)?=null) {
+        fun watch(value:String?,available:(()->Unit)?=null) {
             ready=available
             if(watching==value) return
             watching=value
-            if(!value) update("")
+            update("")
             active?.schedule()
         }
         // Turning the feature off also gives back the accessibility permission.
-        fun stop() { watch(false);active?.disableSelf() }
+        fun stop() { watch(null);active?.disableSelf() }
         private fun update(value:String) {
             if(value==text) return
             val first=text.isEmpty()

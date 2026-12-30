@@ -582,6 +582,8 @@
     <string name="ui_screen_context">"Контекст экрана"</string>
     <string name="ui_screen_context_description">"Читает видимый на экране текст, кроме полей ввода и паролей, чтобы улучшить подсказки. Он остаётся на этом устройстве."</string>
     <string name="ui_screen_context_service">"Читает видимый текст других приложений для подсказки следующего слова на устройстве"</string>
+    <string name="ui_screen_apps">"Приложения для чтения"</string>
+    <string name="ui_screen_apps_help">"Lokey читает только выбранные вами приложения, включая их секретные чаты. Изначально не выбрано ни одного."</string>
     <string name="ui_multi_word">"Подсказки из нескольких слов"</string>
     <string name="ui_multi_word_description">"Предлагает короткую фразу, продолжающую текст. Нужна загруженная текстовая модель."</string>
 </resources>

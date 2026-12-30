@@ -582,6 +582,8 @@
     <string name="ui_screen_context">"Контекст од екранот"</string>
     <string name="ui_screen_context_description">"Го чита текстот видлив на екранот, освен полињата за пишување и лозинки, за подобри предлози. Останува на овој уред."</string>
     <string name="ui_screen_context_service">"Чита видлив текст од други апликации за предлози за следен збор на уредот"</string>
+    <string name="ui_screen_apps">"Апликации за читање"</string>
+    <string name="ui_screen_apps_help">"Lokey ги чита само апликациите што ќе ги изберете, вклучувајќи ги нивните тајни разговори. На почетокот не е избрана ниту една."</string>
     <string name="ui_multi_word">"Предлози од повеќе зборови"</string>
     <string name="ui_multi_word_description">"Нуди кратка фраза што го продолжува текстот. Потребен е преземен текстуален модел."</string>
 </resources>

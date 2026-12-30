@@ -555,6 +555,16 @@ class MainActivity : Activity() {
 
     private fun insetRow()=LinearLayout.LayoutParams(-1,-2).apply { marginStart=dp(14);marginEnd=dp(14) }
 
+    private fun chooseScreenApps() {
+        val launcher=Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps=packageManager.queryIntentActivities(launcher,0).map { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
+            .filter { it.first!=packageName }.distinctBy { it.first }.sortedWith(compareBy({ it.first !in prefs.screenApps },{ Languages.fold(it.second) }))
+        val sheet=EditorSheet(this,prefs,getString(R.string.ui_screen_apps))
+        for((id,name) in apps) sheet.body.addView(setting(name,id in prefs.screenApps) { chosen ->
+            prefs.screenApps=if(chosen) prefs.screenApps+id else prefs.screenApps-id
+        })
+        sheet.show()
+    }
     private fun typingSettings() {
         card().apply {
             addView(setting(tr("Swipe to type"),prefs.flow && prefs.currentLayout.flow,FeelIcon.Kind.Swipe) { prefs.flow=it }.apply { isEnabled=prefs.currentLayout.flow })
@@ -569,6 +579,8 @@ class MainActivity : Activity() {
                 else if(!ScreenContextService.enabled()) startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             })
             addView(text(tr("Reads text visible on screen, except editable and password fields, to improve suggestions. It stays on this device."),13f,muted))
+            addView(button(getString(R.string.ui_screen_apps)) { chooseScreenApps() },LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(10) })
+            addView(text(getString(R.string.ui_screen_apps_help),13f,muted).apply { setPadding(0,dp(6),0,0) })
             addView(text(tr("Spacebar action"),15f,bold=true).apply {
                 setFeelIcon(FeelIcon.Kind.Spacebar,accent);setPadding(0,dp(16),0,dp(8))
             })

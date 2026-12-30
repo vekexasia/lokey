@@ -582,6 +582,8 @@
     <string name="ui_screen_context">"屏幕上下文"</string>
     <string name="ui_screen_context_description">"读取屏幕上可见的文字以改进建议，输入框和密码框除外。文字仅保留在此设备上。"</string>
     <string name="ui_screen_context_service">"读取其他应用中可见的文字，在设备上建议下一个词"</string>
+    <string name="ui_screen_apps">"可读取的应用"</string>
+    <string name="ui_screen_apps_help">"Lokey 只读取您选择的应用，包括其中的私密聊天。初始时未选择任何应用。"</string>
     <string name="ui_multi_word">"多词建议"</string>
     <string name="ui_multi_word_description">"提供延续文本的短语。需要已下载的文本模型。"</string>
 </resources>

@@ -27,8 +27,10 @@ and inserts the result into the active app.
 
 Screen context is an optional accessibility feature, off by default. When
 enabled, Lokey reads the text visible in the app you are typing in to improve
-suggestions, only while its keyboard is open in a text field that is not
-private. That text can include messages, names, balances or one-time codes
+suggestions, only if you selected that app under Apps to read, and only while
+its keyboard is open in a text field that is not private. No app is selected
+at first; the content of other apps is never requested. Secret chats of a
+selected app are read too. That text can include messages, names, balances or one-time codes
 shown by the app, and also apps that block screenshots: Android does not tell
 accessibility services which windows are protected. Editable and password
 fields, notifications and other windows are skipped. Lokey keeps up to 600
