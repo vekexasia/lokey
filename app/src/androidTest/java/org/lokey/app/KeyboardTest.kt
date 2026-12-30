@@ -319,6 +319,7 @@ class KeyboardTest : Instrumentation() {
         val fresh=object:android.content.ContextWrapper(targetContext) {
             override fun getSharedPreferences(name:String,mode:Int)=super.getSharedPreferences("switch-default-test",mode)
         }
+        fresh.getSharedPreferences("lokey",0).edit().clear().commit()
         try {
             val prefs=Prefs(fresh)
             check(prefs.switchId=="cherry_red" && !prefs.soundEnabled)
