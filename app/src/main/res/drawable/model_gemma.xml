@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- A plain cut gem, not Google's artwork: the Gemma terms grant no trademark rights. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="40dp" android:height="40dp" android:viewportWidth="24" android:viewportHeight="24">
+  <path android:pathData="M7,4h10l4,6l-9,11l-9,-11z" android:fillColor="#4C8DF6" />
+  <path android:pathData="M8.5,10h7l-3.5,11z" android:fillColor="#9CC2FF" />
+</vector>

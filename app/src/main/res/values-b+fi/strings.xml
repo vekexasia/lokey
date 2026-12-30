@@ -28,6 +28,7 @@
     <string name="ui_2_choose_lokey">"2 Valitse Lokey"</string>
     <string name="ui_2_lokey_is_selected">"2 Lokey on valittu ✓"</string>
     <string name="ui_2_models">"2 mallia"</string>
+    <string name="ui_270m_prediction_only_no_translation">"270M · vain ennustaminen, ei kääntämistä"</string>
     <string name="ui_350m_compact_prediction_and_translation">"350M · kompakti ennustus ja muunnos"</string>
     <string name="ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab">"Parakeet v3 tai Qwen3 ASR kattaa 39 kieltä. Näppäimistön saatavuus näkyy erikseen."</string>
     <string name="ui_a_crisp_click_and_a_distinct_return">"Terävä napsautus ja selkeä paluu."</string>

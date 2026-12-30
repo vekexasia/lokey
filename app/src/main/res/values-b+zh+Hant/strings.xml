@@ -28,6 +28,7 @@
     <string name="ui_2_choose_lokey">"2選擇Lokey"</string>
     <string name="ui_2_lokey_is_selected">"選擇2 Lokey ✓"</string>
     <string name="ui_2_models">"2款"</string>
+    <string name="ui_270m_prediction_only_no_translation">"270M · 僅預測，不支援翻譯"</string>
     <string name="ui_350m_compact_prediction_and_translation">"350M · 輕量級文字預測與翻譯"</string>
     <string name="ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab">"Parakeet v3或Qwen3 ASR涵蓋39種語言。鍵盤可用性單獨顯示。"</string>
     <string name="ui_a_crisp_click_and_a_distinct_return">"清脆的咔噠聲和明顯的回歸。"</string>

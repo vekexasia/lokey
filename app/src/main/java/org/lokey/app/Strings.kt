@@ -67,6 +67,7 @@ object Strings {
         "2   Choose Lokey" to R.string.ui_2_choose_lokey,
         "2   Lokey is selected  ✓" to R.string.ui_2_lokey_is_selected,
         "2 models" to R.string.ui_2_models,
+        "270M · prediction only, no translation" to R.string.ui_270m_prediction_only_no_translation,
         "350M · compact prediction and translation" to R.string.ui_350m_compact_prediction_and_translation,
         "456M · on-device dictation in 14 languages" to R.string.ui_cohere_dictation,
         "39 languages covered by Parakeet v3 or Qwen3 ASR. Keyboard availability is shown separately." to R.string.ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab,

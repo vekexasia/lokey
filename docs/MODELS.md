@@ -4,7 +4,7 @@ Commands and repository paths below are relative to the repository root.
 
 ## Local models
 
-Models offers LFM2.5-350M Instruct (230 MB) and Qwen3.5-0.8B Instruct (533 MB), both in Q4_K_M. Prediction, autocorrection and translation use the same resolved text model. LFM handles all three when it is the only installed text model. Qwen is not a separate translation requirement. Download the runtime-compatible Parakeet TDT 0.6B v3 GGUF for dictation. Keep the matching architecture for each slot; a GGUF extension alone does not imply compatibility.
+Models offers LFM2.5-350M Instruct (230 MB) and Qwen3.5-0.8B Instruct (533 MB), both in Q4_K_M, and the Gemma 3 270M base model (292 MB, Q8_0) as a choice for prediction. Automatic never picks Gemma while another text model is installed. Prediction and autocorrection use the same resolved text model, and so does translation unless that model is Gemma, which does not follow translation requests: translation then uses Qwen or LFM if installed. LFM handles all three when it is the only installed text model. Qwen is not a separate translation requirement. Download the runtime-compatible Parakeet TDT 0.6B v3 GGUF for dictation. Keep the matching architecture for each slot; a GGUF extension alone does not imply compatibility.
 
 Automatic chooses models from the setup language, with the device language as the default. It follows a manually selected language-specific layout when recording dictation. It suggests the highest-ranked voice model for each language and backend and uses the highest-ranked installed model for dictation. Selecting either model manually preserves the other resolved choice and leaves Automatic. [Suggestions by language](LANGUAGES.md) · [Dictation rankings](AUTOMATIC-DICTATION.md)
 
@@ -104,7 +104,7 @@ On the OnePlus 15, Q4 passed repeated JFK transcription, official English and Ch
 
 The two text models are the curated Instruct versions. Both use Q4_K_M weights. Qwen3 ASR uses a Q4_K decoder and Q8_0 audio encoder from cstr's conversion. These format names are implementation details and are omitted from the Models cards. Paths and download URLs are defined in `app/src/main/java/org/lokey/app/Models.kt`; changing only a displayed name does not change a model.
 
-LFM weights use the LFM Open License v1.0, Qwen and Cohere weights use Apache 2.0, and Parakeet weights use CC BY 4.0. Runtime libraries and model weights have separate licenses. Models → Models & inference credits links the original models, conversions, pinned runtime sources and offline license texts.
+Gemma weights are under the Gemma Terms of Use and its Prohibited Use Policy, which users accept by downloading them. LFM weights use the LFM Open License v1.0, Qwen and Cohere weights use Apache 2.0, and Parakeet weights use CC BY 4.0. Runtime libraries and model weights have separate licenses. Models → Models & inference credits links the original models, conversions, pinned runtime sources and offline license texts.
 
 Downloads use Hugging Face and may expose network metadata to the host. See [PRIVACY.md](PRIVACY.md). Lokey sends no prediction, translation or audio content in a model download.
 

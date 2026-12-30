@@ -282,11 +282,11 @@ object CustomizationUiChecks {
             val labels=views.filterIsInstance<TextView>().map { it.text.toString() }
             val buttons=views.filterIsInstance<TextView>().filter { it.contentDescription?.startsWith("Model action: ")==true }
             val actions=buttons.map { it.contentDescription.toString().removePrefix("Model action: ") }
-            check(actions.toSet()==setOf("lfm","qwen","parakeet","qwen_asr","cohere") && actions.size==5)
+            check(actions.toSet()==setOf("lfm","qwen","gemma","parakeet","qwen_asr","cohere") && actions.size==6)
             check(labels.none { it in listOf("Set up language & models","Choose file","Choose audio encoder") })
             check("Chooses text and speech models for your language." in labels)
             check(labels.containsAll(listOf("Prediction","Speak","Models & inference credits")))
-            check(views.filter { it.contentDescription?.toString()?.endsWith(" logo")==true }.size==5)
+            check(views.filter { it.contentDescription?.toString()?.endsWith(" logo")==true }.size==6)
             check(views.any { it.contentDescription=="Cohere Labs logo" })
             val models=Models.text+Models.voices
             for(model in models) {

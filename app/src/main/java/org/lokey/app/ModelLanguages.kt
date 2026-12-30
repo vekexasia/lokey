@@ -22,7 +22,7 @@ object ModelLanguages {
         fun supportsVoice(id:String)=when(id) { "parakeet" -> parakeet;"qwen_asr" -> qwenVoice;"cohere" -> cohere;else -> false }
         val textModel get()=if(lfm && base!="zh") "lfm" else "qwen"
         val voiceModel get()=when { parakeet -> "parakeet";qwenVoice -> "qwen_asr";else -> null }
-        val textDescription get()=if(lfm) "LFM 2.5 · Qwen 3.5" else "Qwen 3.5"
+        val textDescription get()=if(lfm) "LFM 2.5 · Qwen 3.5 · Gemma 3" else "Qwen 3.5 · Gemma 3"
         val voiceDescription get()=Models.voices.filter { supportsVoice(it.id) }.joinToString(" · ") { it.title }.ifEmpty { "Not listed" }
     }
     val lfmCodes="en ar zh fr de ja ko pt es".split(' ').toSet()
@@ -45,7 +45,7 @@ object ModelLanguages {
         val languages=all(context)
         return when(id) {
             "lfm" -> languages.filter { it.lfm }
-            "qwen" -> languages
+            "qwen","gemma" -> languages
             else -> languages.filter { it.supportsVoice(id) }
         }
     }

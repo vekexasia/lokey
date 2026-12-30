@@ -28,6 +28,7 @@
     <string name="ui_2_choose_lokey">"2 Wybierz Lokey"</string>
     <string name="ui_2_lokey_is_selected">"Wybrano 2 Lokey ✓"</string>
     <string name="ui_2_models">"2 modele"</string>
+    <string name="ui_270m_prediction_only_no_translation">"270M · tylko przewidywanie, bez tłumaczenia"</string>
     <string name="ui_350m_compact_prediction_and_translation">"350M · kompaktowe przewidywanie i tłumaczenie"</string>
     <string name="ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab">"39 języków objętych Parakeet v3 lub Qwen3 ASR. Dostępność klawiatury jest pokazana osobno."</string>
     <string name="ui_a_crisp_click_and_a_distinct_return">"Wyraźne kliknięcie i wyraźny powrót."</string>

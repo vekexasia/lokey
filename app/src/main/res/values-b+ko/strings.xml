@@ -28,6 +28,7 @@
     <string name="ui_2_choose_lokey">"2 Lokey를 선택하세요"</string>
     <string name="ui_2_lokey_is_selected">"2 Lokey가 선택됨 ✓"</string>
     <string name="ui_2_models">"2가지 모델"</string>
+    <string name="ui_270m_prediction_only_no_translation">"270M · 예측 전용, 번역 없음"</string>
     <string name="ui_350m_compact_prediction_and_translation">"350M · 컴팩트 예측 및 번역"</string>
     <string name="ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab">"Parakeet v3 또는 Qwen3 ASR에서는 39개 언어를 지원합니다. 키보드 가용성은 별도로 표시됩니다."</string>
     <string name="ui_a_crisp_click_and_a_distinct_return">"선명한 클릭과 뚜렷한 복귀."</string>

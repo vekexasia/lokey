@@ -28,6 +28,7 @@
     <string name="ui_2_choose_lokey">"2 Odaberite Lokey"</string>
     <string name="ui_2_lokey_is_selected">"Odabrano je 2 Lokey ✓"</string>
     <string name="ui_2_models">"2 modela"</string>
+    <string name="ui_270m_prediction_only_no_translation">"270M · samo predviđanje, bez prijevoda"</string>
     <string name="ui_350m_compact_prediction_and_translation">"350M · kompaktno predviđanje i prijevod"</string>
     <string name="ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab">"39 jezika pokriveno Parakeet v3 ili Qwen3 ASR. Dostupnost tipkovnice prikazana je zasebno."</string>
     <string name="ui_a_crisp_click_and_a_distinct_return">"Jasan klik i jasan povratak."</string>

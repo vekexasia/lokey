@@ -26,7 +26,7 @@ class Translation(private val context:Context) {
         active=false
         if(source.isBlank()) { callback(Result(source,target));return }
         if(source.length>2000) { callback(Result(source,target,error=context.tr("Choose up to 2,000 characters.")));return }
-        val model=Models.selectedText(context,Prefs(context)).takeIf { Models.ready(context,it) }
+        val model=Models.translator(context,Prefs(context))
         val file=model?.let { Models.file(context,it) }
         val identity=if(model!=null && file!=null) "${model.id}:${file.length()}:${file.lastModified()}" else ""
         if(source==lastSource && target==lastTarget && identity==lastModel && lastText.isNotEmpty()) { callback(Result(source,target,lastText));return }

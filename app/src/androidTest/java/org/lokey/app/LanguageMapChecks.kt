@@ -5,7 +5,9 @@ import org.json.JSONObject
 
 object LanguageMapChecks {
     fun run(context:Context):JSONObject {
-        check(Models.text.map { it.id }==listOf("lfm","qwen"))
+        check(Models.text.map { it.id }==listOf("lfm","qwen","gemma"))
+        val wrong=java.io.File(context.cacheDir,"wrong-model").apply { writeText("GGUF, but not the published file") }
+        check(runCatching { Models.verify(Models.text.last(),wrong) }.isFailure && !wrong.exists()) { "A model with another checksum was accepted" }
         val retired=object:android.content.ContextWrapper(context) {
             override fun getSharedPreferences(name:String,mode:Int)=super.getSharedPreferences("retired-model-test",mode)
         }

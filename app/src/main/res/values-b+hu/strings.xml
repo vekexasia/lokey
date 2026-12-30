@@ -28,6 +28,7 @@
     <string name="ui_2_choose_lokey">"2 Válassza a Lokey lehetőséget"</string>
     <string name="ui_2_lokey_is_selected">"2 Lokey van kiválasztva ✓"</string>
     <string name="ui_2_models">"2 modell"</string>
+    <string name="ui_270m_prediction_only_no_translation">"270M · csak előrejelzés, fordítás nélkül"</string>
     <string name="ui_350m_compact_prediction_and_translation">"350M · kompakt előrejelzés és fordítás"</string>
     <string name="ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab">"39 nyelvet fed le a Parakeet v3 vagy a Qwen3 ASR. A billentyűzet elérhetősége külön látható."</string>
     <string name="ui_a_crisp_click_and_a_distinct_return">"Éles kattanás és határozott visszatérés."</string>

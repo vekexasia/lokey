@@ -343,7 +343,7 @@ class LokeyService : InputMethodService(), KeyboardView.Listener {
                     val bar=TranslationBar(this,prefs,source,{
                         if(!recording && !processing) { translation.cancel();translationSource=null;clearGlide();correction.reset();toolMode="languages";renderTool();refresh() }
                     },{ endTool() },{
-                        if(translationResult?.error!=null && !Models.ready(this,Models.selectedText(this,prefs))) startActivity(Intent(this,MainActivity::class.java).putExtra("page","models").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        if(translationResult?.error!=null && Models.translator(this,prefs)==null) startActivity(Intent(this,MainActivity::class.java).putExtra("page","models").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         else {
                             if(outputPaused) translationTarget=currentInputConnection?.let { TranslationTarget.capture(it) }
                             outputPaused=false;translationSource=null;updateTranslation()

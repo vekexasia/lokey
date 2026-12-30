@@ -67,13 +67,15 @@ remain separate choices. See [supported languages](docs/LANGUAGES.md).
 | --- | --- | --- |
 | LFM 2.5 · 350M | Prediction, autocorrection and translation | 230 MB |
 | Qwen 3.5 · 0.8B | Prediction, autocorrection and translation | 533 MB |
+| Gemma 3 · 270M | Prediction and autocorrection | 292 MB |
 | Parakeet v3 · 0.6B | Dictation in 25 languages | 418 MB |
 | Qwen3 ASR · 0.6B | Dictation in 30 languages | 631 MB download, including its encoder |
 | Cohere Transcribe 2 Nano · 456M | Dictation in 14 languages | 335 MB |
 
 Lokey uses one active text model for prediction, autocorrection and translation,
 and one speech model for dictation. An LFM-only installation uses LFM for all
-three text functions; Qwen is not required. Automatic chooses this pair for
+three text functions; Qwen is not required. Gemma does not translate: with Gemma
+selected, translation uses Qwen or LFM if installed. Automatic chooses this pair for
 your language and hardware.
 Supported Qualcomm Hexagon devices can use the NPU; CPU execution remains
 available. Model files are downloaded separately from the app.

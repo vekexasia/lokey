@@ -28,6 +28,7 @@
     <string name="ui_2_choose_lokey">"2 Pilih Lokey"</string>
     <string name="ui_2_lokey_is_selected">"2 Lokey dipilih ✓"</string>
     <string name="ui_2_models">"2 model"</string>
+    <string name="ui_270m_prediction_only_no_translation">"270M · ramalan sahaja, tiada terjemahan"</string>
     <string name="ui_350m_compact_prediction_and_translation">"350M · ramalan padat dan terjemahan"</string>
     <string name="ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab">"39 bahasa diliputi oleh Parakeet v3 atau Qwen3 ASR. Ketersediaan papan kekunci ditunjukkan secara berasingan."</string>
     <string name="ui_a_crisp_click_and_a_distinct_return">"Satu klik yang tajam dan pulangan yang berbeza."</string>

@@ -28,6 +28,7 @@
     <string name="ui_2_choose_lokey">"2 Pasirinkite Lokey"</string>
     <string name="ui_2_lokey_is_selected">"2 Pasirinktas Lokey ✓"</string>
     <string name="ui_2_models">"2 modeliai"</string>
+    <string name="ui_270m_prediction_only_no_translation">"270M · tik numatymas, be vertimo"</string>
     <string name="ui_350m_compact_prediction_and_translation">"350M · kompaktiškas numatymas ir vertimas"</string>
     <string name="ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab">"39 kalbos, kurias apima Parakeet v3 arba Qwen3 ASR. Klaviatūros prieinamumas rodomas atskirai."</string>
     <string name="ui_a_crisp_click_and_a_distinct_return">"Aiškus paspaudimas ir ryškus sugrįžimas."</string>

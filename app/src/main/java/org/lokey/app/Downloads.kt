@@ -119,7 +119,7 @@ class DownloadService:JobService() {
     override fun onDestroy() { transfers.values.forEach { it.stop() };transfers.clear();super.onDestroy() }
 
     private class Transfer(private val context:Context,private val network:Network?) {
-        private data class Part(val title:String,val url:String,val file:File,val model:Boolean,val qwen:Boolean=false)
+        private data class Part(val title:String,val url:String,val file:File,val model:Boolean,val qwen:Boolean=false,val source:Models.Model?=null)
         @Volatile var stopped=false
             private set
         @Volatile private var connection:HttpURLConnection?=null
@@ -129,7 +129,7 @@ class DownloadService:JobService() {
             if(key.startsWith("model:")) {
                 val model=(Models.text+Models.voices+Models.qwenEncoder).first { it.id==id }
                 if(model.id=="qwen_asr" || model.id=="qwen_asr_encoder") return listOf(Part(Models.qwenAsr.title,Models.qwenAsr.url,Models.file(context,Models.qwenAsr),true,true))
-                return (listOf(model)+model.parts).map { Part(it.title,it.url,Models.file(context,it),true) }
+                return (listOf(model)+model.parts).map { Part(it.title,it.url,Models.file(context,it),true,source=it) }
             }
             // Old installations may still have a queued switch download.
             return emptyList()
@@ -189,7 +189,10 @@ class DownloadService:JobService() {
         }
         private fun save(part:Part,partial:File) {
             if(part.qwen) Models.installQwen(context,partial)
-            else check(partial.renameTo(part.file)) { "Could not save download" }
+            else {
+                part.source?.let { Models.verify(it,partial) }
+                check(partial.renameTo(part.file)) { "Could not save download" }
+            }
         }
     }
 }

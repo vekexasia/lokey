@@ -28,6 +28,7 @@
     <string name="ui_2_choose_lokey">"2 Chọn Lokey"</string>
     <string name="ui_2_lokey_is_selected">"2 Lokey được chọn ✓"</string>
     <string name="ui_2_models">"2 mẫu"</string>
+    <string name="ui_270m_prediction_only_no_translation">"270M · chỉ dự đoán, không dịch"</string>
     <string name="ui_350m_compact_prediction_and_translation">"350M · dự đoán và dịch thuật nhỏ gọn"</string>
     <string name="ui_39_languages_covered_by_parakeet_v3_or_qwen3_asr_keyboard_availab">"39 ngôn ngữ được bao phủ bởi Parakeet v3 hoặc Qwen3 ASR. Tính khả dụng của bàn phím được hiển thị riêng."</string>
     <string name="ui_a_crisp_click_and_a_distinct_return">"Một cú nhấp chuột sắc nét và một cú phản hồi rõ ràng."</string>
