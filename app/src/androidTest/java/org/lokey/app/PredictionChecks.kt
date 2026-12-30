@@ -98,7 +98,9 @@ object PredictionChecks {
                 val boundary="See you"
                 Native.resetText();val original=rank(boundary)
                 val start=SystemClock.elapsedRealtimeNanos()
-                val pool=Native.complete(boundary,"English","").lines().filter { it.isNotBlank() }
+                val early=ArrayList<String>()
+                val pool=Native.complete(boundary,"English","",0,3) { words,phrase -> early.add(words);if(phrase.isNotEmpty()) check(' ' in phrase) }.lines().filter { it.isNotBlank() }
+                check(early.size in 1..2 && early.all { it.lines().filter(String::isNotBlank)==pool.take(3) }) { "First words changed later: $early, $pool" }
                 val elapsed=(SystemClock.elapsedRealtimeNanos()-start)/1e6
                 check(pool.size>3 && pool.distinctBy { it.lowercase() }.size==pool.size) { "Candidate pool too small: $pool" }
                 Native.score(boundary,"English",arrayOf("tomorrow","today","later"))

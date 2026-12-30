@@ -682,82 +682,6 @@ static bool restore_text(const uint8_t *state,size_t size) {
     free(rank_prompt);rank_prompt=NULL;rank_count=0;
     return false;
 }
-static void complete(const char *context,const char *language,const char *prefix,int edits,char output[COMPLETION_BYTES]) {
-    output[0]=0;
-    char *prompt=prompt_for(context,language);
-    if(!prompt || !rank_context(prompt)) { free(prompt);return; }
-    free(prompt);
-    uint32_t key[128];int prefix_size=word_key(prefix,key);
-    struct word_step roots[COMPLETION_WORDS];
-    bool boundary=*context && strcmp(language,"Chinese") && strcmp(language,"Cantonese") && strcmp(language,"Japanese") && strcmp(language,"Thai");
-    int count=word_steps("",key,prefix_size,rank_logits,roots,COMPLETION_WORDS,edits,boundary);
-    size_t state_size=llama_state_get_size(text_ctx);
-    uint8_t *state=malloc(state_size);
-    if(!state || llama_state_get_data(text_ctx,state,state_size)!=state_size) { free(state);return; }
-    struct word_path paths[WORD_PATHS];int pending=0;
-    struct completed_word words[COMPLETION_WORDS];int found=0;
-    for(int i=0;i<count;i++) keep_path(paths,&pending,(struct word_path){.step=roots[i],.tokens={roots[i].token},.count=1},prefix_size);
-    llama_token decoded[8];int decoded_count=0;
-    double deadline=milliseconds()+240;
-    for(int expanded=0;pending && expanded<48 && !atomic_load(&cancelled) && milliseconds()<deadline;expanded++) {
-        struct word_path path=paths[0];
-        memmove(paths,paths+1,(size_t)--pending*sizeof(*paths));
-        if(path.step.done) {
-            uint32_t wordkey[128];int length=word_key(path.step.word,wordkey);
-            int distance=edits?prefix_distance(wordkey,length,key,prefix_size,true):0;
-            keep_word(words,&found,&path.step,path.step.score-6*distance);continue;
-        }
-        int reused=decoded_count<=path.count && !memcmp(decoded,path.tokens,(size_t)decoded_count*sizeof(*decoded))?decoded_count:0;
-        if(!reused && !restore_text(state,state_size)) break;
-        if(reused<path.count && llama_decode(text_ctx,llama_batch_get_one(path.tokens+reused,path.count-reused))) break;
-        memcpy(decoded,path.tokens,(size_t)path.count*sizeof(*decoded));decoded_count=path.count;
-        const float *logits=llama_get_logits_ith(text_ctx,-1);
-        if(!logits) break;
-        float normalizer=log_normalizer(logits);
-        char raw[260],word[128];bool done=false;
-        snprintf(raw,sizeof(raw),"%s ",path.step.raw);
-        if(word_part(raw,word,&done) && done) {
-            uint32_t wordkey[128];int length=word_key(word,wordkey);
-            if(length>=prefix_size-edits) {
-                double end=0;
-                for(int i=0;i<vocab_size;i++) if(token_ends[i]) end+=exp(logits[i]-normalizer);
-                int distance=edits?prefix_distance(wordkey,length,key,prefix_size,true):0;
-                if(distance<=edits && end>=.1) keep_word(words,&found,&path.step,path.step.score+(float)log(end)-6*distance);
-            }
-        }
-        if(path.count==8) continue;
-        struct word_step next[4];
-        int n=word_steps(path.step.raw,key,prefix_size,logits,next,4,edits,false);
-        for(int i=0;i<n;i++) {
-            // Boundary mass above already includes tokens ending this same word.
-            if(next[i].done && !strcmp(next[i].word,path.step.word)) continue;
-            struct word_path child=path;
-            child.step=next[i];child.step.score+=path.step.score-normalizer;
-            child.tokens[child.count++]=next[i].token;
-            keep_path(paths,&pending,child,prefix_size);
-        }
-    }
-    restore_text(state,state_size);free(state);
-    size_t used=0;
-    for(int i=0;i<found;i++) {
-        if(words[i].score<words[0].score-5) break;
-        size_t length=strlen(words[i].word);
-        if(used+length+2>COMPLETION_BYTES) break;
-        memcpy(output+used,words[i].word,length);used+=length;output[used++]='\n';output[used]=0;
-    }
-}
-JNIEXPORT jstring JNICALL Java_org_lokey_app_Native_complete(JNIEnv *env,jobject self,jstring context,jstring language,jstring prefix,jint edits) {
-    (void)self;
-    pthread_mutex_lock(&text_mutex);
-    atomic_store(&cancelled,false);
-    char *text=utf(env,context),*lang=utf(env,language),*start=utf(env,prefix),output[COMPLETION_BYTES]="";
-    if(text_ctx && text && lang && start) complete(text,lang,start,edits?1:0,output);
-    jstring result=java_string(env,output);
-    free(text);free(lang);free(start);
-    model_touch(MODEL_TEXT);
-    pthread_mutex_unlock(&text_mutex);
-    return result;
-}
 // The word at start can end a phrase. Elisions like "l'" cannot, and small models loop on repeated words.
 static bool phrase_word(const char *text,size_t start,size_t end) {
     if(text[end-1]=='\'') return false;
@@ -770,17 +694,11 @@ static bool phrase_word(const char *text,size_t start,size_t end) {
 }
 // Greedy continuation at a word boundary: two to max_words whole words, or nothing.
 // Stops at punctuation or any non-word token so the result stays insertable as text.
-static void phrase(const char *context,const char *language,int max_words,char output[COMPLETION_BYTES]) {
+// Decodes from the prompt state; the caller restores it.
+static void phrase(bool has_text,int max_words,char output[COMPLETION_BYTES]) {
     output[0]=0;
     if(max_words<2) return;
     if(max_words>4) max_words=4;
-    char *prompt=prompt_for(context,language);
-    if(!prompt || !rank_context(prompt)) { free(prompt);return; }
-    free(prompt);
-    size_t state_size=llama_state_get_size(text_ctx);
-    uint8_t *state=malloc(state_size);
-    if(!state || llama_state_get_data(text_ctx,state,state_size)!=state_size) { free(state);return; }
-    bool has_text=*context!=0;
     size_t used=0,start=0,end=0;int words=0,pieces=0;
     for(int step=0;step<24 && !atomic_load(&cancelled);step++) {
         const float *logits=step?llama_get_logits_ith(text_ctx,-1):rank_logits;
@@ -818,16 +736,125 @@ static void phrase(const char *context,const char *language,int max_words,char o
         if(llama_decode(text_ctx,llama_batch_get_one(&token,1))) break;
     }
     output[words>1?end:0]=0;
-    restore_text(state,state_size);free(state);
 }
-JNIEXPORT jstring JNICALL Java_org_lokey_app_Native_phrase(JNIEnv *env,jobject self,jstring context,jstring language,jint max_words) {
+#define FIRST_WORDS 3
+struct word_sink { JNIEnv *env;jobject target;int phrase; };
+static void write_words(const struct completed_word *words,int count,char output[COMPLETION_BYTES]) {
+    size_t used=0;output[0]=0;
+    for(int i=0;i<count;i++) {
+        if(words[i].score<words[0].score-5) break;
+        size_t length=strlen(words[i].word);
+        if(used+length+2>COMPLETION_BYTES) break;
+        memcpy(output+used,words[i].word,length);used+=length;output[used++]='\n';output[used]=0;
+    }
+}
+// Extending a path only lowers its score: words above every pending path keep their place.
+static bool words_settled(const struct completed_word *words,int found,const struct word_path *paths,int pending) {
+    if(found<FIRST_WORDS) return false;
+    for(int i=0;i<pending;i++) if(paths[i].step.score>words[FIRST_WORDS-1].score) return false;
+    return true;
+}
+static void send_words(const struct word_sink *sink,const char *words,const char *phrase) {
+    JNIEnv *env=sink->env;
+    jclass type=(*env)->GetObjectClass(env,sink->target);
+    jmethodID send=type?(*env)->GetMethodID(env,type,"words","(Ljava/lang/String;Ljava/lang/String;)V"):NULL;
+    jstring value=send?java_string(env,words):NULL,next=value?java_string(env,phrase):NULL;
+    if(next) { (*env)->CallVoidMethod(env,sink->target,send,value,next);(*env)->DeleteLocalRef(env,next); }
+    if(value) (*env)->DeleteLocalRef(env,value);
+    if(type) (*env)->DeleteLocalRef(env,type);
+}
+static void send_phrase(const struct word_sink *sink,bool has_text,const char *words) {
+    char next[COMPLETION_BYTES];
+    phrase(has_text,sink->phrase,next);
+    if(*next) send_words(sink,words,next);
+}
+// The sink gets the first words as soon as the search cannot change them, then the phrase if asked.
+// The rest of the search seeds the next letters.
+static void complete(const char *context,const char *language,const char *prefix,int edits,const struct word_sink *sink,char output[COMPLETION_BYTES]) {
+    output[0]=0;
+    char *prompt=prompt_for(context,language);
+    if(!prompt || !rank_context(prompt)) { free(prompt);return; }
+    free(prompt);
+    uint32_t key[128];int prefix_size=word_key(prefix,key);
+    struct word_step roots[COMPLETION_WORDS];
+    bool boundary=*context && strcmp(language,"Chinese") && strcmp(language,"Cantonese") && strcmp(language,"Japanese") && strcmp(language,"Thai");
+    int count=word_steps("",key,prefix_size,rank_logits,roots,COMPLETION_WORDS,edits,boundary);
+    size_t state_size=llama_state_get_size(text_ctx);
+    uint8_t *state=malloc(state_size);
+    if(!state || llama_state_get_data(text_ctx,state,state_size)!=state_size) { free(state);return; }
+    struct word_path paths[WORD_PATHS];int pending=0;
+    struct completed_word words[COMPLETION_WORDS];int found=0;
+    for(int i=0;i<count;i++) keep_path(paths,&pending,(struct word_path){.step=roots[i],.tokens={roots[i].token},.count=1},prefix_size);
+    llama_token decoded[8];int decoded_count=0;
+    double deadline=milliseconds()+240;
+    for(int expanded=0;pending && expanded<48 && !atomic_load(&cancelled) && milliseconds()<deadline;expanded++) {
+        if(sink && words_settled(words,found,paths,pending)) {
+            write_words(words,FIRST_WORDS,output);send_words(sink,output,"");
+            if(sink->phrase>1) {
+                double start=milliseconds();
+                bool ready=restore_text(state,state_size);
+                if(ready) { send_phrase(sink,*context!=0,output);decoded_count=0;ready=restore_text(state,state_size); }
+                deadline+=milliseconds()-start;
+                if(!ready) break;
+            }
+            sink=NULL;
+        }
+        struct word_path path=paths[0];
+        memmove(paths,paths+1,(size_t)--pending*sizeof(*paths));
+        if(path.step.done) {
+            uint32_t wordkey[128];int length=word_key(path.step.word,wordkey);
+            int distance=edits?prefix_distance(wordkey,length,key,prefix_size,true):0;
+            keep_word(words,&found,&path.step,path.step.score-6*distance);continue;
+        }
+        int reused=decoded_count<=path.count && !memcmp(decoded,path.tokens,(size_t)decoded_count*sizeof(*decoded))?decoded_count:0;
+        if(!reused && !restore_text(state,state_size)) break;
+        if(reused<path.count && llama_decode(text_ctx,llama_batch_get_one(path.tokens+reused,path.count-reused))) break;
+        memcpy(decoded,path.tokens,(size_t)path.count*sizeof(*decoded));decoded_count=path.count;
+        const float *logits=llama_get_logits_ith(text_ctx,-1);
+        if(!logits) break;
+        float normalizer=log_normalizer(logits);
+        char raw[260],word[128];bool done=false;
+        snprintf(raw,sizeof(raw),"%s ",path.step.raw);
+        if(word_part(raw,word,&done) && done) {
+            uint32_t wordkey[128];int length=word_key(word,wordkey);
+            if(length>=prefix_size-edits) {
+                double end=0;
+                for(int i=0;i<vocab_size;i++) if(token_ends[i]) end+=exp(logits[i]-normalizer);
+                int distance=edits?prefix_distance(wordkey,length,key,prefix_size,true):0;
+                if(distance<=edits && end>=.1) keep_word(words,&found,&path.step,path.step.score+(float)log(end)-6*distance);
+            }
+        }
+        if(path.count==8) continue;
+        struct word_step next[4];
+        int n=word_steps(path.step.raw,key,prefix_size,logits,next,4,edits,false);
+        for(int i=0;i<n;i++) {
+            // Boundary mass above already includes tokens ending this same word.
+            if(next[i].done && !strcmp(next[i].word,path.step.word)) continue;
+            struct word_path child=path;
+            child.step=next[i];child.step.score+=path.step.score-normalizer;
+            child.tokens[child.count++]=next[i].token;
+            keep_path(paths,&pending,child,prefix_size);
+        }
+    }
+    write_words(words,found,output);
+    if(restore_text(state,state_size) && sink && sink->phrase>1) {
+        send_phrase(sink,*context!=0,output);restore_text(state,state_size);
+    }
+    free(state);
+}
+JNIEXPORT void JNICALL Java_org_lokey_app_Native_cancelText(JNIEnv *env,jobject self) {
+    (void)env;(void)self;
+    atomic_store(&cancelled,true);
+}
+JNIEXPORT jstring JNICALL Java_org_lokey_app_Native_complete(JNIEnv *env,jobject self,jstring context,jstring language,jstring prefix,jint edits,jint phrase_words,jobject first) {
     (void)self;
     pthread_mutex_lock(&text_mutex);
     atomic_store(&cancelled,false);
-    char *text=utf(env,context),*lang=utf(env,language),output[COMPLETION_BYTES]="";
-    if(text_ctx && text && lang) phrase(text,lang,max_words,output);
+    char *text=utf(env,context),*lang=utf(env,language),*start=utf(env,prefix),output[COMPLETION_BYTES]="";
+    struct word_sink sink={env,first,phrase_words};
+    if(text_ctx && text && lang && start) complete(text,lang,start,edits?1:0,first?&sink:NULL,output);
     jstring result=java_string(env,output);
-    free(text);free(lang);
+    free(text);free(lang);free(start);
     model_touch(MODEL_TEXT);
     pthread_mutex_unlock(&text_mutex);
     return result;
@@ -910,7 +937,7 @@ JNIEXPORT jstring JNICALL Java_org_lokey_app_Native_predict(JNIEnv *env,jobject 
         char *prefix=strdup(text+start);
         text[start]=0;
         if(prefix) {
-            complete(text,"English",prefix,0,output);
+            complete(text,"English",prefix,0,NULL,output);
             char *end=output;
             for(int i=0;i<3 && end;i++) { end=strchr(end,'\n');if(end) end++; }
             if(end) *end=0;

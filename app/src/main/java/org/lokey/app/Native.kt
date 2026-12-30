@@ -31,8 +31,10 @@ object Native {
     external fun resetText()
     external fun predict(text: String): String
     external fun rank(context: String, language: String, words: Array<String>): FloatArray
-    external fun complete(context:String,language:String,prefix:String,edits:Int=0):String
-    external fun phrase(context:String,language:String,maxWords:Int=3):String
+    // Called while the search runs: the best words once they are final, then again with a phrase if there is one.
+    fun interface Words { fun words(value:String,phrase:String) }
+    external fun complete(context:String,language:String,prefix:String,edits:Int=0,phraseWords:Int=0,first:Words?=null):String
+    external fun cancelText()
     external fun score(context:String,language:String,words:Array<String>):FloatArray
     external fun letters(): FloatArray
     external fun loadSpeech(path: String,projector:String="",accelerator:Int=0): Boolean
