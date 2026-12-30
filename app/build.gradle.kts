@@ -55,8 +55,8 @@ android {
         applicationId = "org.lokey.app"
         minSdk = 28
         targetSdk = 37
-        versionCode = 22
-        versionName = "0.1.18.3"
+        versionCode = 23
+        versionName = "0.1.18.4"
         testInstrumentationRunner = "org.lokey.app.KeyboardTest"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild { cmake {
